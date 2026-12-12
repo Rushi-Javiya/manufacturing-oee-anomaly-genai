@@ -71,6 +71,53 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: 2 OEE
 
+	/// OEE for the same days shifted back seven days. Blank for the first week of data.
+	measure 'OEE Prior Week' = CALCULATE([OEE], DATEADD(dim_date[Date], -7, DAY))
+		formatString: 0.0%
+		displayFolder: 3 Time intelligence
+
+	/// Change in percentage points.
+	measure 'OEE vs Prior Week (pts)' =
+			VAR _current = [OEE]
+			VAR _previous = CALCULATE([OEE], DATEADD(dim_date[Date], -7, DAY))
+			RETURN
+				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Time intelligence
+
+	measure 'Availability vs Prior Week (pts)' =
+			VAR _current = [Availability]
+			VAR _previous = CALCULATE([Availability], DATEADD(dim_date[Date], -7, DAY))
+			RETURN
+				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Time intelligence
+
+	measure 'Performance vs Prior Week (pts)' =
+			VAR _current = [Performance]
+			VAR _previous = CALCULATE([Performance], DATEADD(dim_date[Date], -7, DAY))
+			RETURN
+				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Time intelligence
+
+	measure 'Quality vs Prior Week (pts)' =
+			VAR _current = [Quality]
+			VAR _previous = CALCULATE([Quality], DATEADD(dim_date[Date], -7, DAY))
+			RETURN
+				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 3 Time intelligence
+
+	/// OEE over the 28 days ending on the last day in context.
+	measure 'OEE 4-Week Rolling' =
+			CALCULATE(
+				[OEE],
+				DATESINPERIOD(dim_date[Date], MAX(dim_date[Date]), -28, DAY)
+			)
+		formatString: 0.0%
+		displayFolder: 3 Time intelligence
+
 	column Value
 		dataType: int64
 		isHidden
