@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "f683b4c05e2895a196c0",
+  "position": {
+    "x": 1012,
+    "y": 130,
+    "z": 8000,
+    "height": 95,
+    "width": 240,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "OEE vs Prior Week (pts)"
+                }
+              },
+              "queryRef": "_Measures.OEE vs Prior Week (pts)",
+              "nativeQueryRef": "OEE vs Prior Week (pts)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OEE vs prior week (pts, one week selected)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
