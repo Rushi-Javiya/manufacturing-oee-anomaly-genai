@@ -76,12 +76,15 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: 3 Time intelligence
 
-	/// Change in percentage points.
+	/// Change in percentage points versus the same days one week earlier. Blank unless exactly one week is in context.
 	measure 'OEE vs Prior Week (pts)' =
 			VAR _current = [OEE]
 			VAR _previous = CALCULATE([OEE], DATEADD(dim_date[Date], -7, DAY))
 			RETURN
-				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+				IF(
+					HASONEVALUE(dim_date[Week]) && NOT ISBLANK(_current) && NOT ISBLANK(_previous),
+					(_current - _previous) * 100
+				)
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 3 Time intelligence
 
@@ -89,7 +92,10 @@ table _Measures
 			VAR _current = [Availability]
 			VAR _previous = CALCULATE([Availability], DATEADD(dim_date[Date], -7, DAY))
 			RETURN
-				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+				IF(
+					HASONEVALUE(dim_date[Week]) && NOT ISBLANK(_current) && NOT ISBLANK(_previous),
+					(_current - _previous) * 100
+				)
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 3 Time intelligence
 
@@ -97,7 +103,10 @@ table _Measures
 			VAR _current = [Performance]
 			VAR _previous = CALCULATE([Performance], DATEADD(dim_date[Date], -7, DAY))
 			RETURN
-				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+				IF(
+					HASONEVALUE(dim_date[Week]) && NOT ISBLANK(_current) && NOT ISBLANK(_previous),
+					(_current - _previous) * 100
+				)
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 3 Time intelligence
 
@@ -105,7 +114,10 @@ table _Measures
 			VAR _current = [Quality]
 			VAR _previous = CALCULATE([Quality], DATEADD(dim_date[Date], -7, DAY))
 			RETURN
-				IF(NOT ISBLANK(_current) && NOT ISBLANK(_previous), (_current - _previous) * 100)
+				IF(
+					HASONEVALUE(dim_date[Week]) && NOT ISBLANK(_current) && NOT ISBLANK(_previous),
+					(_current - _previous) * 100
+				)
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 3 Time intelligence
 
