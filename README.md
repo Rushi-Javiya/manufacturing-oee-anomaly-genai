@@ -4,7 +4,8 @@
 
 A manufacturing KPI dashboard that calculates **OEE (availability, performance, quality)** for a
 three-line assembly plant, runs **anomaly detection on process-sensor data**, and uses an **LLM to
-write the weekly KPI summary, with every number in the text checked against the data**.
+write the weekly KPI summary, with every number in the text checked against the data**. The same data is
+also modelled as a **star schema with DAX measures in a Power BI report**.
 
 ![Overview tab](docs/img/overview.png)
 
@@ -17,6 +18,7 @@ write the weekly KPI summary, with every number in the text checked against the 
 | **Anomaly detection** | Robust z-score rule and Isolation Forest on 4 sensors (temperature, vibration, pressure, motor current), merged into alert events with the most-deviating sensor. |
 | **GenAI weekly summary** | Claude writes 4-6 sentences from a fixed JSON of KPIs. A number check rejects any figure not in the data; one retry, then a deterministic template fallback. |
 | **Dashboard** | Streamlit + Plotly: week and line filters, 4 tabs, downloadable Markdown report. |
+| **Power BI report** | Star-schema model (dates, lines, shifts, downtime reasons, defect types), 37 DAX measures for availability, performance, quality, OEE and loss analysis, 3 report pages. See [`docs/powerbi.md`](docs/powerbi.md). |
 | **CLI** | `python -m mfgkpi.pipeline` produces the dataset, alerts and a weekly report without the UI. |
 
 | Anomalies (injected faults shaded grey) | Weekly AI summary |
@@ -33,7 +35,8 @@ pip install -r requirements.txt
 
 streamlit run app/streamlit_app.py                   # generates the data on first run
 python -m mfgkpi.pipeline --provider template        # CLI report, no API key needed
-python -m pytest -q                                  # 47 tests
+python -m pytest -q                                  # 209 tests
+python -m mfgkpi.export_powerbi --configure          # then open powerbi/OEE_Dashboard.pbip in Power BI Desktop
 ```
 
 To use the LLM writer, set a key; without one the app falls back to the template summary and says so.
@@ -115,6 +118,23 @@ decrease an "increase". Treat it as a guard rail. The LLM path is covered by tes
 (success, hallucination + retry, persistent failure, API error); the screenshots and example report
 here use the template writer.
 
+## Power BI report
+
+The same plant data is also modelled for Power BI as a **star schema** and reported on in three
+pages (Overview, Loss analysis, Anomaly alerts). The project is stored as a Power BI Project
+(`powerbi/OEE_Dashboard.pbip`): TMDL text for the model and PBIR JSON for the report, so it diffs
+cleanly in git.
+
+- **Model:** 5 dimensions (`dim_date`, `dim_line`, `dim_shift`, `dim_downtime_reason`, `dim_defect_type`),
+  4 fact tables at their natural grain, 14 many-to-one relationships, no stored ratios.
+- **DAX:** OEE is `[Availability] * [Performance] * [Quality]`, each a `DIVIDE` of summed quantities, so
+  totals are right at any level. Also prior-week change, 4-week rolling OEE, a loss waterfall
+  (availability + performance + quality loss + OEE = 100% of planned time) and Pareto cumulative shares.
+- **Checked without Desktop:** the model is loaded with Microsoft's TMDL parser, every DAX reference is
+  resolved against the model, the DAX logic is re-implemented in pandas and matched to `oee.py`, and all
+  project files are validated against Microsoft's JSON schemas.
+  Open it in Power BI Desktop and compare with the reference numbers in [`docs/powerbi.md`](docs/powerbi.md).
+
 ## Project layout
 
 ```
@@ -126,9 +146,12 @@ src/mfgkpi/
   weekly.py      weekly KPI facts (single source of truth for the summary)
   summary.py     LLM prompt, number check, retry, template fallback
   pipeline.py    CLI: data -> alerts -> weekly report
+  export_powerbi.py   star-schema CSV export for Power BI
 app/streamlit_app.py   dashboard
+powerbi/         Power BI project: semantic model (TMDL), report (PBIR), exported CSVs
 scripts/benchmark_anomaly.py   reproduces docs/anomaly_benchmark.md
-tests/           47 tests (OEE maths, data reconciliation, detector, grounding, app smoke tests)
+scripts/validate_pbip.py       validates the Power BI project files against Microsoft's schemas
+tests/           209 tests (OEE maths, data reconciliation, detector, grounding, app, Power BI model and parity)
 ```
 
 ## Limitations
@@ -137,12 +160,13 @@ tests/           47 tests (OEE maths, data reconciliation, detector, grounding, 
 - Faults are simple and well separated; real equipment is messier.
 - The time-of-day profile is computed over the full history (fine for batch reporting, not for streaming).
 - The detectors were tuned on seeds 1-3; the table above uses other seeds, but all seeds come from the same generator.
-- No Power BI file is included; the dashboard is Streamlit + Plotly.
+- The Power BI report is stored as text and verified by static checks and Python parity tests, not by a DAX
+  engine in CI. It has no committed screenshots yet; open it in Power BI Desktop (Windows) to see it.
 
 ## Ideas to extend
 
 - Run the same pipeline on the public [SECOM semiconductor dataset](https://archive.ics.uci.edu/dataset/179/secom) (real sensor data, pass/fail labels).
-- Export the KPI tables for a Power BI report.
+- Publish the Power BI report to the Power BI service with scheduled refresh from a database instead of CSVs.
 - Add a streaming mode with a causal time-of-day baseline.
 
 ## License
