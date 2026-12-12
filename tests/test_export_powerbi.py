@@ -102,3 +102,25 @@ def test_ideal_cycle_lives_only_in_the_line_dimension(star, tables):
     ideal = (fp["total_count"] * fp["ideal_cycle_s"] / 60).sum()
     expected = oee.compute_oee(tables["production"]).iloc[0]["ideal_min"]
     assert ideal == pytest.approx(expected)
+
+
+def test_configure_model_rewrites_only_the_data_folder(tmp_path):
+    original = export_powerbi.EXPRESSIONS_FILE.read_text(encoding="utf-8")
+    copy = tmp_path / "expressions.tmdl"
+    copy.write_text(original, encoding="utf-8", newline="\n")
+
+    data_dir = tmp_path / "my data"
+    written = export_powerbi.configure_model(data_dir, copy)
+
+    updated = copy.read_text(encoding="utf-8")
+    assert written.endswith(("\\", "/"))
+    assert f'expression DataFolder = "{written}" meta [IsParameterQuery=true' in updated
+    assert updated.split("meta", 1)[1] == original.split("meta", 1)[1]  # nothing else changed
+    assert export_powerbi.configure_model(data_dir, copy) == written  # idempotent
+
+
+def test_configure_model_rejects_a_file_without_the_parameter(tmp_path):
+    bad = tmp_path / "expressions.tmdl"
+    bad.write_text("expression Other = 1\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        export_powerbi.configure_model(tmp_path, bad)

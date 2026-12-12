@@ -1,6 +1,7 @@
 """Export the plant data as a star schema for the Power BI report.
 
     python -m mfgkpi.export_powerbi            # writes powerbi/data/*.csv
+    python -m mfgkpi.export_powerbi --configure  # points the .pbip at those CSVs
 
 Dimensions (one row per member, integer surrogate keys except the date table):
     dim_date, dim_line, dim_shift, dim_downtime_reason, dim_defect_type
@@ -17,6 +18,7 @@ from summed minutes and counts, so they are correct at any level of aggregation.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -198,6 +200,28 @@ def write_csvs(star: dict[str, pd.DataFrame], out_dir: str | Path) -> list[Path]
     return paths
 
 
+EXPRESSIONS_FILE = ROOT / "powerbi" / "OEE_Dashboard.SemanticModel" / "definition" / "expressions.tmdl"
+_DATA_FOLDER = re.compile(r'^(expression DataFolder = )"[^"]*"', re.M)
+
+
+def configure_model(
+    data_dir: str | Path = DEFAULT_OUT_DIR, expressions_file: str | Path = EXPRESSIONS_FILE
+) -> str:
+    """Point the model's DataFolder parameter at the CSVs in this checkout.
+
+    Power Query needs an absolute path, so the committed model carries a placeholder.
+    Returns the path that was written (always with a trailing separator).
+    """
+    folder = str(Path(data_dir).resolve())
+    folder += "\\" if "\\" in folder else "/"
+    path = Path(expressions_file)
+    text = path.read_text(encoding="utf-8")
+    if not _DATA_FOLDER.search(text):
+        raise ValueError(f"no DataFolder expression found in {path}")
+    path.write_text(_DATA_FOLDER.sub(lambda m: f'{m.group(1)}"{folder}"', text, count=1), encoding="utf-8", newline="\n")
+    return folder
+
+
 def export(
     data_dir: str | Path = pipeline.DEFAULT_DATA_DIR,
     out_dir: str | Path = DEFAULT_OUT_DIR,
@@ -215,7 +239,15 @@ def main() -> None:
     ap.add_argument("--data-dir", default=str(pipeline.DEFAULT_DATA_DIR))
     ap.add_argument("--out", default=str(DEFAULT_OUT_DIR))
     ap.add_argument("--method", choices=anomaly.METHODS, default=anomaly.DEFAULT_METHOD)
+    ap.add_argument(
+        "--configure",
+        action="store_true",
+        help="only point the Power BI model's DataFolder parameter at --out, then exit",
+    )
     a = ap.parse_args()
+    if a.configure:
+        print(f"DataFolder set to {configure_model(a.out)}")
+        return
     star = export(a.data_dir, a.out, a.method)
     for name, df in star.items():
         print(f"{name:22s} {len(df):6d} rows  {len(df.columns)} cols")
