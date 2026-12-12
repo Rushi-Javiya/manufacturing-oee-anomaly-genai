@@ -1,8 +1,9 @@
 """Anomaly detection on process sensor data.
 
 Pipeline
-    1. Per line and sensor, remove the slow baseline (trailing 24 h rolling median)
-       so the daily temperature cycle is not mistaken for a fault.
+    1. Per line and sensor, remove the daily cycle (median per time-of-day slot)
+       and then slow drift (trailing 24 h rolling median) so normal operation is
+       not mistaken for a fault.
     2. Scale the residual with a robust (MAD) scale -> z-score, plus a 30-minute
        smoothed z-score so gradual ramps are visible.
     3. Score every reading with either
@@ -27,7 +28,7 @@ METHODS = ("iforest", "zscore")
 # Settings tuned on simulation seeds 1-3 and reported on held-out seeds 10-14
 # (see docs/anomaly_benchmark.md). min_samples = shortest alert kept, in readings.
 METHOD_DEFAULTS = {
-    "zscore": {"z_threshold": 3.5, "min_samples": 2},
+    "zscore": {"z_threshold": 4.0, "min_samples": 2},
     "iforest": {"contamination": 0.012, "min_samples": 3},
 }
 DEFAULT_METHOD = "zscore"
@@ -38,8 +39,13 @@ def build_features(sensors: pd.DataFrame) -> pd.DataFrame:
     frames = []
     for line, g in sensors.sort_values(["line", "timestamp"]).groupby("line", sort=False):
         feats = pd.DataFrame({"timestamp": g["timestamp"].to_numpy(), "line": line})
+        slot = ((g["timestamp"].dt.hour * 60 + g["timestamp"].dt.minute) // 30).reset_index(drop=True)
         for s in C.SENSORS:
             x = g[s].reset_index(drop=True)
+            # Time-of-day profile (median per 30-min slot) removes the daily cycle;
+            # computed over the whole history, which is fine for batch scoring and
+            # robust because faults are a small minority of readings.
+            x = x - x.groupby(slot).transform("median")
             baseline = (
                 x.rolling(BASELINE_WINDOW, min_periods=BASELINE_WINDOW // 4).median().shift(1)
             )
