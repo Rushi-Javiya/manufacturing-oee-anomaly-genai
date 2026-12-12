@@ -1,5 +1,76 @@
 table _Measures
 
+	/// Scheduled production minutes (shift length minus planned breaks).
+	measure 'Planned Time (min)' = SUM(fact_production[planned_min])
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	/// Minutes lost to stops. Equals the sum of the downtime fact table.
+	measure 'Downtime (min)' = SUM(fact_production[downtime_min])
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	/// Planned time minus downtime.
+	measure 'Run Time (min)' = SUM(fact_production[run_min])
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	/// Minutes the units produced would have taken at the ideal cycle time. The ideal cycle time lives only in the line dimension.
+	measure 'Ideal Run Time (min)' =
+			SUMX(
+				fact_production,
+				fact_production[total_count] * RELATED(dim_line[Ideal Cycle (s)]) / 60
+			)
+		formatString: #,##0.0
+		displayFolder: 1 Base quantities
+
+	measure 'Total Units' = SUM(fact_production[total_count])
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	measure 'Good Units' = SUM(fact_production[good_count])
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	measure 'Defective Units' = [Total Units] - [Good Units]
+		formatString: #,##0
+		displayFolder: 1 Base quantities
+
+	/// Run time / planned production time.
+	measure Availability = DIVIDE([Run Time (min)], [Planned Time (min)])
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
+	/// Ideal cycle time x total count / run time.
+	measure Performance = DIVIDE([Ideal Run Time (min)], [Run Time (min)])
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
+	/// Good units / total units.
+	measure Quality = DIVIDE([Good Units], [Total Units])
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
+	/// Overall equipment effectiveness. Computed from summed minutes and counts, so it is correct at any level of aggregation (not an average of ratios).
+	measure OEE = [Availability] * [Performance] * [Quality]
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
+	/// Assumption: the commonly cited 85% world-class benchmark. Change it to your plant's own target.
+	measure 'OEE Target' = 0.85
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
+	/// Percentage points above (+) or below (-) the target.
+	measure 'OEE Gap to Target (pts)' = IF(NOT ISBLANK([OEE]), ([OEE] - [OEE Target]) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 2 OEE
+
+	/// Defective units / total units.
+	measure 'Reject Rate' = DIVIDE([Defective Units], [Total Units])
+		formatString: 0.0%
+		displayFolder: 2 OEE
+
 	column Value
 		dataType: int64
 		isHidden
