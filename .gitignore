@@ -14,3 +14,6 @@ data/*.parquet
 data/*.json
 reports/
 !data/.gitkeep
+
+# cached JSON schemas for scripts/validate_pbip.py
+.cache/
