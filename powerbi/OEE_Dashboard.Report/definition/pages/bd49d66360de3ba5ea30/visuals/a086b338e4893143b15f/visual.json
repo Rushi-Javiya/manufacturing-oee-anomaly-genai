@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "a086b338e4893143b15f",
+  "position": {
+    "x": 430,
+    "y": 470,
+    "z": 11000,
+    "height": 240,
+    "width": 830,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_line"
+                    }
+                  },
+                  "Property": "Line"
+                }
+              },
+              "queryRef": "dim_line.Line",
+              "nativeQueryRef": "Line",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_alerts"
+                    }
+                  },
+                  "Property": "Alert Start"
+                }
+              },
+              "queryRef": "fact_alerts.Alert Start",
+              "nativeQueryRef": "Alert Start",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_alerts"
+                    }
+                  },
+                  "Property": "Alert End"
+                }
+              },
+              "queryRef": "fact_alerts.Alert End",
+              "nativeQueryRef": "Alert End",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_alerts"
+                    }
+                  },
+                  "Property": "Duration (min)"
+                }
+              },
+              "queryRef": "fact_alerts.Duration (min)",
+              "nativeQueryRef": "Duration (min)",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_alerts"
+                    }
+                  },
+                  "Property": "Sensor"
+                }
+              },
+              "queryRef": "fact_alerts.Sensor",
+              "nativeQueryRef": "Sensor",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_alerts"
+                    }
+                  },
+                  "Property": "Peak Score"
+                }
+              },
+              "queryRef": "fact_alerts.Peak Score",
+              "nativeQueryRef": "Peak Score",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Alert log'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

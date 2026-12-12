@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "5b675d9825074d42b236",
+  "position": {
+    "x": 950,
+    "y": 130,
+    "z": 7000,
+    "height": 95,
+    "width": 300,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Equipment Failure Downtime (min)"
+                }
+              },
+              "queryRef": "_Measures.Equipment Failure Downtime (min)",
+              "nativeQueryRef": "Equipment Failure Downtime (min)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Equipment-failure downtime (min)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
