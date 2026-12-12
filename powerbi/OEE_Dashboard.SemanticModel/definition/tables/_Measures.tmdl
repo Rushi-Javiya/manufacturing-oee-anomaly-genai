@@ -203,6 +203,19 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: 4 Loss analysis
 
+	/// Anomaly alerts raised by the detector.
+	measure 'Alert Count' = COUNTROWS(fact_alerts)
+		formatString: #,##0
+		displayFolder: 5 Alerts
+
+	measure 'Alert Minutes' = SUM(fact_alerts[duration_min])
+		formatString: #,##0
+		displayFolder: 5 Alerts
+
+	measure 'Avg Alert Duration (min)' = DIVIDE([Alert Minutes], [Alert Count])
+		formatString: #,##0.0
+		displayFolder: 5 Alerts
+
 	column Value
 		dataType: int64
 		isHidden
