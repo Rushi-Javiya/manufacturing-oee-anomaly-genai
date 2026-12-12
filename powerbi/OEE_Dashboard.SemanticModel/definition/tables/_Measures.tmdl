@@ -208,7 +208,7 @@ table _Measures
 		formatString: #,##0
 		displayFolder: 5 Alerts
 
-	measure 'Alert Minutes' = SUM(fact_alerts[duration_min])
+	measure 'Alert Minutes' = SUM(fact_alerts[Duration (min)])
 		formatString: #,##0
 		displayFolder: 5 Alerts
 
