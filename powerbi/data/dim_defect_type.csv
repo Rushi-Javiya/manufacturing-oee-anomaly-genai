@@ -1,0 +1,6 @@
+defect_type_key,defect_type,defect_type_label,defect_group
+1,solder_bridge,Solder bridge,Assembly
+2,scratch,Scratch,Surface
+3,misalignment,Misalignment,Assembly
+4,contamination,Contamination,Surface
+5,dimension_out_of_spec,Dimension out of spec,Dimensional

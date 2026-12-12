@@ -1,0 +1,5 @@
+reason_key,reason,reason_label,loss_group
+1,changeover,Changeover,Planning
+2,minor_stops,Minor stops,Equipment
+3,material_shortage,Material shortage,Supply
+4,equipment_failure,Equipment failure,Equipment

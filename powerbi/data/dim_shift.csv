@@ -1,0 +1,4 @@
+shift_key,shift_code,shift_name,start_hour
+1,A,A - Morning (06:00-14:00),6
+2,B,B - Afternoon (14:00-22:00),14
+3,C,C - Night (22:00-06:00),22
