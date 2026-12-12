@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.streamlit/secrets.toml
+
+# generated data and outputs (recreate with `python -m mfgkpi.pipeline`)
+data/*.csv
+data/*.parquet
+data/*.json
+reports/
+!data/.gitkeep
