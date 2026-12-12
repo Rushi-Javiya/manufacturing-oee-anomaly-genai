@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "dim_date", "dim_line", "dim_shift", "dim_downtime_reason", "dim_defect_type", "fact_production", "fact_downtime", "fact_defects", "fact_alerts"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_date
+ref table dim_line
+ref table dim_shift
+ref table dim_downtime_reason
+ref table dim_defect_type
+ref table fact_production
+ref table fact_downtime
+ref table fact_defects
+ref table fact_alerts
+ref table _Measures
+
+ref cultureInfo en-US

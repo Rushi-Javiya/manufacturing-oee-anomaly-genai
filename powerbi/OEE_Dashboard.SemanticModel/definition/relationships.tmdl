@@ -1,0 +1,55 @@
+relationship fact_production_date__dim_date
+	fromColumn: fact_production.date
+	toColumn: dim_date.Date
+
+relationship fact_production_line_key__dim_line
+	fromColumn: fact_production.line_key
+	toColumn: dim_line.line_key
+
+relationship fact_production_shift_key__dim_shift
+	fromColumn: fact_production.shift_key
+	toColumn: dim_shift.shift_key
+
+relationship fact_downtime_date__dim_date
+	fromColumn: fact_downtime.date
+	toColumn: dim_date.Date
+
+relationship fact_downtime_line_key__dim_line
+	fromColumn: fact_downtime.line_key
+	toColumn: dim_line.line_key
+
+relationship fact_downtime_shift_key__dim_shift
+	fromColumn: fact_downtime.shift_key
+	toColumn: dim_shift.shift_key
+
+relationship fact_downtime_reason_key__dim_downtime_reason
+	fromColumn: fact_downtime.reason_key
+	toColumn: dim_downtime_reason.reason_key
+
+relationship fact_defects_date__dim_date
+	fromColumn: fact_defects.date
+	toColumn: dim_date.Date
+
+relationship fact_defects_line_key__dim_line
+	fromColumn: fact_defects.line_key
+	toColumn: dim_line.line_key
+
+relationship fact_defects_shift_key__dim_shift
+	fromColumn: fact_defects.shift_key
+	toColumn: dim_shift.shift_key
+
+relationship fact_defects_defect_type_key__dim_defect_type
+	fromColumn: fact_defects.defect_type_key
+	toColumn: dim_defect_type.defect_type_key
+
+relationship fact_alerts_alert_date__dim_date
+	fromColumn: fact_alerts.alert_date
+	toColumn: dim_date.Date
+
+relationship fact_alerts_line_key__dim_line
+	fromColumn: fact_alerts.line_key
+	toColumn: dim_line.line_key
+
+relationship fact_alerts_shift_key__dim_shift
+	fromColumn: fact_alerts.shift_key
+	toColumn: dim_shift.shift_key

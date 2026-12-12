@@ -1,0 +1,35 @@
+table dim_shift
+
+	column shift_key
+		dataType: int64
+		isKey
+		isHidden
+		sourceColumn: shift_key
+		summarizeBy: none
+
+	column 'Shift Code'
+		dataType: string
+		sourceColumn: shift_code
+
+	column Shift
+		dataType: string
+		sourceColumn: shift_name
+		sortByColumn: shift_key
+
+	column 'Start Hour'
+		dataType: int64
+		isHidden
+		sourceColumn: start_hour
+		summarizeBy: none
+
+	partition dim_shift = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "dim_shift.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"shift_key", Int64.Type}, {"shift_code", type text}, {"shift_name", type text}, {"start_hour", Int64.Type}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

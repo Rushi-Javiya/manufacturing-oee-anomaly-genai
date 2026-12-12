@@ -1,0 +1,33 @@
+table dim_downtime_reason
+
+	column reason_key
+		dataType: int64
+		isKey
+		isHidden
+		sourceColumn: reason_key
+		summarizeBy: none
+
+	column 'Reason Code'
+		dataType: string
+		isHidden
+		sourceColumn: reason
+
+	column 'Downtime Reason'
+		dataType: string
+		sourceColumn: reason_label
+
+	column 'Loss Group'
+		dataType: string
+		sourceColumn: loss_group
+
+	partition dim_downtime_reason = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "dim_downtime_reason.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"reason_key", Int64.Type}, {"reason", type text}, {"reason_label", type text}, {"loss_group", type text}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

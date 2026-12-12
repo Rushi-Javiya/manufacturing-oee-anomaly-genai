@@ -1,0 +1,2 @@
+expression DataFolder = "C:\path\to\manufacturing-oee-anomaly-genai\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8d8701df-96f2-599d-a164-654184c777a4

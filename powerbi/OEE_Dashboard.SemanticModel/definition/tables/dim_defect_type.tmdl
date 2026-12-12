@@ -1,0 +1,33 @@
+table dim_defect_type
+
+	column defect_type_key
+		dataType: int64
+		isKey
+		isHidden
+		sourceColumn: defect_type_key
+		summarizeBy: none
+
+	column 'Defect Code'
+		dataType: string
+		isHidden
+		sourceColumn: defect_type
+
+	column 'Defect Type'
+		dataType: string
+		sourceColumn: defect_type_label
+
+	column 'Defect Group'
+		dataType: string
+		sourceColumn: defect_group
+
+	partition dim_defect_type = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "dim_defect_type.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"defect_type_key", Int64.Type}, {"defect_type", type text}, {"defect_type_label", type text}, {"defect_group", type text}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

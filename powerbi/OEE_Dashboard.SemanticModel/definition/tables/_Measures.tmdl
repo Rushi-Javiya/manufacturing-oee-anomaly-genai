@@ -1,0 +1,12 @@
+table _Measures
+
+	column Value
+		dataType: int64
+		isHidden
+		isNameInferred
+		sourceColumn: [Value]
+		summarizeBy: sum
+
+	partition _Measures = calculated
+		mode: import
+		source = {0}
