@@ -1,0 +1,17 @@
+table loss_stage
+
+	column Stage
+		dataType: string
+		sourceColumn: [Stage]
+		sortByColumn: 'Stage Order'
+		summarizeBy: none
+
+	column 'Stage Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Stage Order]
+		summarizeBy: none
+
+	partition loss_stage = calculated
+		mode: import
+		source = DATATABLE("Stage", STRING, "Stage Order", INTEGER, {{"Planned time", 1}, {"Availability loss", 2}, {"Performance loss", 3}, {"Quality loss", 4}})

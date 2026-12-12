@@ -20,5 +20,6 @@ ref table fact_downtime
 ref table fact_defects
 ref table fact_alerts
 ref table _Measures
+ref table loss_stage
 
 ref cultureInfo en-US

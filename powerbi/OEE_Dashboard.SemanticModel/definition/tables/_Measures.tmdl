@@ -118,6 +118,91 @@ table _Measures
 		formatString: 0.0%
 		displayFolder: 3 Time intelligence
 
+	/// Planned minutes lost to stops.
+	measure 'Availability Loss (min)' = [Downtime (min)]
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Running minutes lost to slow cycles and small speed losses.
+	measure 'Performance Loss (min)' = [Run Time (min)] - [Ideal Run Time (min)]
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Minutes spent making good units at the ideal rate.
+	measure 'Fully Productive Time (min)' = DIVIDE([Ideal Run Time (min)] * [Good Units], [Total Units])
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Ideal-rate minutes spent on units that were rejected.
+	measure 'Quality Loss (min)' = [Ideal Run Time (min)] - [Fully Productive Time (min)]
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Share of planned time. Availability, performance and quality loss plus OEE add up to 100%.
+	measure 'Availability Loss %' = DIVIDE([Availability Loss (min)], [Planned Time (min)])
+		formatString: 0.0%
+		displayFolder: 4 Loss analysis
+
+	measure 'Performance Loss %' = DIVIDE([Performance Loss (min)], [Planned Time (min)])
+		formatString: 0.0%
+		displayFolder: 4 Loss analysis
+
+	measure 'Quality Loss %' = DIVIDE([Quality Loss (min)], [Planned Time (min)])
+		formatString: 0.0%
+		displayFolder: 4 Loss analysis
+
+	measure 'Downtime (h)' = DIVIDE([Downtime (min)], 60)
+		formatString: #,##0.0
+		displayFolder: 4 Loss analysis
+
+	/// Drives the waterfall: planned hours minus each loss. The visual's closing Total bar is the fully productive time.
+	measure 'Loss Waterfall (h)' =
+			SWITCH(
+				SELECTEDVALUE(loss_stage[Stage]),
+				"Planned time", [Planned Time (min)] / 60,
+				"Availability loss", -[Availability Loss (min)] / 60,
+				"Performance loss", -[Performance Loss (min)] / 60,
+				"Quality loss", -[Quality Loss (min)] / 60
+			)
+		formatString: #,##0.0
+		displayFolder: 4 Loss analysis
+
+	/// Downtime from the detail fact table, sliceable by reason.
+	measure 'Downtime by Reason (min)' = SUM(fact_downtime[downtime_min])
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Pareto line: running share of downtime, largest reason first.
+	measure 'Downtime Cumulative %' =
+			VAR _current = [Downtime by Reason (min)]
+			VAR _reasons = ALLSELECTED(dim_downtime_reason[Downtime Reason])
+			VAR _running = SUMX(FILTER(_reasons, [Downtime by Reason (min)] >= _current), [Downtime by Reason (min)])
+			VAR _total = SUMX(_reasons, [Downtime by Reason (min)])
+			RETURN
+				IF(NOT ISBLANK(_current), DIVIDE(_running, _total))
+		formatString: 0.0%
+		displayFolder: 4 Loss analysis
+
+	measure 'Equipment Failure Downtime (min)' = CALCULATE([Downtime by Reason (min)], dim_downtime_reason[Reason Code] = "equipment_failure")
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Defect units from the detail fact table.
+	measure 'Defects by Type' = SUM(fact_defects[defect_count])
+		formatString: #,##0
+		displayFolder: 4 Loss analysis
+
+	/// Pareto line: running share of defects, largest type first.
+	measure 'Defect Cumulative %' =
+			VAR _current = [Defects by Type]
+			VAR _types = ALLSELECTED(dim_defect_type[Defect Type])
+			VAR _running = SUMX(FILTER(_types, [Defects by Type] >= _current), [Defects by Type])
+			VAR _total = SUMX(_types, [Defects by Type])
+			RETURN
+				IF(NOT ISBLANK(_current), DIVIDE(_running, _total))
+		formatString: 0.0%
+		displayFolder: 4 Loss analysis
+
 	column Value
 		dataType: int64
 		isHidden
