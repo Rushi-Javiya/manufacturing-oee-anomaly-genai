@@ -7,12 +7,23 @@ views of the plant tell a consistent story.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+from scipy.signal import lfilter
 
 from . import config as C
 
 WEEK_MIN = 7 * 24 * 60
+TABLES = ["production", "downtime", "defects", "faults", "sensors"]
+DATE_COLUMNS = {
+    "production": ["date", "shift_start"],
+    "downtime": ["date"],
+    "defects": ["date"],
+    "faults": ["start", "end"],
+    "sensors": ["timestamp"],
+}
 
 
 def generate_faults(cfg: C.SimConfig, rng: np.random.Generator) -> pd.DataFrame:
@@ -128,3 +139,118 @@ def generate_production(
         "downtime": pd.DataFrame(downtime_rows),
         "defects": pd.DataFrame(defect_rows),
     }
+
+
+def _ar1(rng: np.random.Generator, n: int, phi: float, sigma: float) -> np.ndarray:
+    """Autocorrelated noise: x[t] = phi * x[t-1] + e[t]."""
+    return lfilter([1.0], [1.0, -phi], rng.normal(0, sigma, n))
+
+
+def _envelope(n: int) -> np.ndarray:
+    """Ramp up over the first 30% of a fault, hold, then ramp down over the last 10%."""
+    up = max(1, int(n * 0.3))
+    down = max(1, int(n * 0.1))
+    env = np.ones(n)
+    env[:up] = np.linspace(0.1, 1.0, up)
+    env[-down:] = np.linspace(1.0, 0.2, down)
+    return env
+
+
+def generate_sensors(
+    cfg: C.SimConfig, faults: pd.DataFrame, rng: np.random.Generator
+) -> pd.DataFrame:
+    """5-minute process sensor readings per line, with fault signatures injected.
+
+    `is_fault` / `fault_id` are ground truth for evaluating the detector; a real
+    plant would not have them. A small number of single-sample glitches are added
+    that are *not* labelled as faults, to tempt naive detectors into false alarms.
+    """
+    idx = pd.date_range(
+        cfg.start, periods=cfg.weeks * 7 * 24 * 60 // C.SAMPLE_MINUTES, freq=f"{C.SAMPLE_MINUTES}min"
+    )
+    n = len(idx)
+    hours = idx.hour.to_numpy() + idx.minute.to_numpy() / 60
+    frames = []
+
+    for li, line in enumerate(C.LINES):
+        temp = 65 + [0.0, 1.5, -1.0][li] + 3 * np.sin(2 * np.pi * (hours - 9) / 24) + _ar1(rng, n, 0.9, 0.25)
+        vib = 2.0 + 0.1 * li + _ar1(rng, n, 0.7, 0.08)
+        pres = 6.0 + _ar1(rng, n, 0.8, 0.03)
+        cur = 12.0 + 0.05 * (temp - 65) + _ar1(rng, n, 0.6, 0.2)
+
+        is_fault = np.zeros(n, dtype=bool)
+        fault_id = np.full(n, np.nan)
+
+        for f in faults[faults["line"] == line].itertuples():
+            lo = idx.searchsorted(f.start)
+            hi = idx.searchsorted(f.end)
+            if hi <= lo:
+                continue
+            env = _envelope(hi - lo) * f.severity
+            sl = slice(lo, hi)
+            if f.fault_type == "overheating":
+                temp[sl] += 12 * env
+                cur[sl] += 1.5 * env
+            elif f.fault_type == "bearing_wear":
+                vib[sl] += 2.5 * env
+                cur[sl] += 0.8 * env
+                temp[sl] += 2 * env
+            elif f.fault_type == "pressure_leak":
+                pres[sl] -= 1.2 * env
+            elif f.fault_type == "jam":
+                cur[sl] += 5 * env
+                vib[sl] += 1.5 * env
+                pres[sl] += 0.4 * env
+            is_fault[sl] = True
+            fault_id[sl] = f.fault_id
+
+        glitches = rng.choice(n, size=max(1, n // 1500), replace=False)
+        for arr, scale in ((temp, 6.0), (vib, 1.2), (pres, 0.5), (cur, 3.0)):
+            hit = rng.choice(glitches, size=len(glitches) // 4, replace=False)
+            arr[hit] += rng.choice([-1, 1], size=len(hit)) * scale
+
+        frames.append(
+            pd.DataFrame(
+                {
+                    "timestamp": idx,
+                    "line": line,
+                    "temperature_c": temp.round(3),
+                    "vibration_mm_s": vib.round(3),
+                    "pressure_bar": pres.round(3),
+                    "motor_current_a": cur.round(3),
+                    "is_fault": is_fault,
+                    "fault_id": fault_id,
+                }
+            )
+        )
+    return pd.concat(frames, ignore_index=True)
+
+
+def generate_all(cfg: C.SimConfig | None = None) -> dict[str, pd.DataFrame]:
+    """Generate every table. Deterministic for a given `cfg.seed`."""
+    cfg = cfg or C.SimConfig()
+    rng = np.random.default_rng(cfg.seed)
+    faults = generate_faults(cfg, rng)
+    tables = generate_production(cfg, faults, rng)
+    tables["faults"] = faults
+    tables["sensors"] = generate_sensors(cfg, faults, rng)
+    return tables
+
+
+def save_dataset(tables: dict[str, pd.DataFrame], out_dir: str | Path) -> None:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for name, df in tables.items():
+        df.to_csv(out / f"{name}.csv", index=False)
+
+
+def load_dataset(data_dir: str | Path) -> dict[str, pd.DataFrame]:
+    d = Path(data_dir)
+    return {
+        name: pd.read_csv(d / f"{name}.csv", parse_dates=DATE_COLUMNS[name])
+        for name in TABLES
+    }
+
+
+def dataset_exists(data_dir: str | Path) -> bool:
+    return all((Path(data_dir) / f"{t}.csv").exists() for t in TABLES)
