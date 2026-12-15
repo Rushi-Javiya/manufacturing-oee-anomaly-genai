@@ -1,4 +1,4 @@
-﻿"""Do the DAX measures mean the same thing as the Python KPI code?
+"""Do the DAX measures mean the same thing as the Python KPI code?
 
 Each helper below re-implements one DAX measure's semantics in pandas, working from
 the committed star-schema CSVs exactly as the model loads them (fact rows joined to

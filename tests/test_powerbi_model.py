@@ -1,4 +1,4 @@
-﻿"""Static checks on the Power BI semantic model (no Power BI Desktop needed).
+"""Static checks on the Power BI semantic model (no Power BI Desktop needed).
 
 These catch the mistakes most likely when a model is written as text: a DAX
 reference to a column or measure that does not exist, a column that does not match

@@ -1,4 +1,4 @@
-﻿"""Manufacturing OEE & anomaly dashboard.   Run:  streamlit run app/streamlit_app.py"""
+"""Manufacturing OEE & anomaly dashboard.   Run:  streamlit run app/streamlit_app.py"""
 
 from __future__ import annotations
 
